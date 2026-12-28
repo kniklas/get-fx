@@ -1,7 +1,7 @@
 GetFX documentation
 ===================
 
-GetFX version: |version|
+GetFX |version| requires Python |min-python| or later.
 
 .. toctree::
    :maxdepth: 2
