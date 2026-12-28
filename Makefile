@@ -28,12 +28,24 @@ test-cov:
 test-cov-pub: test-cov
 	coveralls
 
+.PHONY: tests test-unit lint lint-python lint-yaml lint-flake8-ci
+
+# Keep the local prerequisites while letting CI run just pytest.
 tests: clean lint
+tests test-unit:
 	pytest
 
-lint:
+lint: lint-python lint-yaml
+
+lint-python:
 	flake8 .
 	black . -l 79 --check
+
+lint-flake8-ci:
+	flake8 . --count --show-source --statistics
+	flake8 . --count --max-complexity=10 --max-line-length=80 --statistics
+
+lint-yaml:
 	find . -name "*.yml" | xargs python -m yamllint
 
 docs: clean

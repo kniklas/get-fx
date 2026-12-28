@@ -49,15 +49,11 @@ jobs:
             then pip install -r requirements-build.txt
           fi
       - name: Lint with flake8
-        run: |
-          flake8 . --count --show-source --statistics
-          flake8 . --count --max-complexity=10 --max-line-length=80 --statistics
+        run: make lint-flake8-ci
       - name: Lint YML files
-        run: |
-          find . -name "*.yml" | xargs python -m yamllint
+        run: make lint-yaml
       - name: Test with pytest
-        run: |
-          pytest
+        run: make test-unit
       - name: Build & verify the package
         run: |
           make build
