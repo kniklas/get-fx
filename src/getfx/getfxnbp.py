@@ -18,6 +18,7 @@ arguments. It uses :py:const:`NBP_API_URL` which contains URL for NBP API.
 
 import requests
 import sys
+from time import perf_counter
 
 from getfx.cmdparser import DEFAULT_CURRENCY, parse_getfx
 from getfx.getfx import GetFX
@@ -32,6 +33,8 @@ def init_cmd(test_args=None):
     It uses :py:func:`~getfx.cmdparser.parse_getfx` to parse command line
     attributes. It creates instance of :py:class:`GetFxNBP` to
     handle request and response from NBP API.
+    With ``--timing``, successful requests also report their URL and
+    elapsed time in seconds on standard error.
 
     :raises SystemExit: for incorrect command line attributes, with following
         exit codes:
@@ -46,6 +49,11 @@ def init_cmd(test_args=None):
     try:
         getfx = GetFxNBP(args.currency, date=args.date)
         print(getfx)
+        if args.timing:
+            print(
+                f"GET {getfx._request_url} took {getfx._elapsed:.3f} s",
+                file=sys.stderr,
+            )
         sys.exit(0)
     except ValueError:
         print("Wrong currency or date. Use '-h' option to display help.")
@@ -95,8 +103,11 @@ class GetFxNBP(GetFX):
             connection
 
         """
+        self._request_url = self._get_request_url(currency, date)
         try:
-            resp = requests.get(self._get_request_url(currency, date))
+            start = perf_counter()
+            resp = requests.get(self._request_url)
+            self._elapsed = perf_counter() - start
             self._store_response(resp)
         except requests.exceptions.ConnectionError:
             print("No connection to NBP API!")

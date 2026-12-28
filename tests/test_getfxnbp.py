@@ -117,14 +117,45 @@ def test_mocked_store_response(mock_object, currency, date, expected_result):
 
 
 @patch.object(requests, "get", return_value=ResponseGetMock(200))
-def test_main(mock_object):
-    with patch.object(getfxnbp.sys, "exit", return_value=0) as mock_cmd:
-        getfxnbp.init_cmd()
-    assert mock_cmd.called
+def test_main(mock_object, capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        getfxnbp.init_cmd([])
+    mock_object.assert_called_once_with(getfxnbp.NBP_API_URL + "/CHF")
+    assert exit_info.value.code == 0
+    output = capsys.readouterr()
+    assert "FX rate\t\t: 4.2571" in output.out
+    assert output.err == ""
 
 
-@patch.object(requests, "get", return_value=ResponseGetMock(404))
-def test_cmd_value_error(mock_object):
+@patch.object(requests, "get", return_value=ResponseGetMock(200))
+def test_request_timing(mock_get, capsys):
+    args = ["CHF", "-d", "2020-10-16"]
     with pytest.raises(SystemExit):
-        getfxnbp.init_cmd(["US"])
-    assert mock_object.called
+        getfxnbp.init_cmd(args)
+    normal = capsys.readouterr()
+    mock_get.reset_mock()
+
+    with patch.object(getfxnbp, "perf_counter", side_effect=[10, 10.125]):
+        with pytest.raises(SystemExit) as exit_info:
+            getfxnbp.init_cmd(args + ["--timing"])
+
+    url = getfxnbp.NBP_API_URL + "/CHF/2020-10-16"
+    mock_get.assert_called_once_with(url)
+    assert exit_info.value.code == 0
+    timed = capsys.readouterr()
+    assert timed.out == normal.out
+    assert timed.err == f"GET {url} took 0.125 s\n"
+
+
+@pytest.mark.parametrize("flags", [[], ["--timing"]])
+@pytest.mark.parametrize(
+    "response, code",
+    [(ResponseGetMock(404), 2), (ResponseGetMockNoConnection(200), 1)],
+)
+def test_cmd_errors(response, code, flags, capsys):
+    with patch.object(requests, "get", return_value=response) as mock_get:
+        with pytest.raises(SystemExit) as exit_info:
+            getfxnbp.init_cmd(["US"] + flags)
+    mock_get.assert_called_once()
+    assert exit_info.value.code == code
+    assert capsys.readouterr().err == ""
