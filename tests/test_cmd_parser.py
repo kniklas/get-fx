@@ -6,6 +6,11 @@ def test_empty_currency():
     assert parse_getfx([]).currency == "CHF"
 
 
+def test_timing_is_opt_in():
+    assert not parse_getfx([]).timing
+    assert parse_getfx(["--timing"]).timing
+
+
 @pytest.mark.parametrize(
     "args, expected_currency, expected_date",
     (

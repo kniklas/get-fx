@@ -25,7 +25,7 @@ def parse_getfx(test_args=None):
 
     >>> args=['USD', '-d', '2020-10-10']
     >>> parse_getfx(args)
-    Namespace(currency='USD', date='2020-10-10')
+    Namespace(currency='USD', date='2020-10-10', timing=False)
     >>> parse_getfx(args).currency
     'USD'
     >>> parse_getfx(args).date
@@ -55,6 +55,11 @@ def parse_getfx(test_args=None):
     )
     parser.add_argument(
         "-d", "--date", help="effective currency exchange date"
+    )
+    parser.add_argument(
+        "--timing",
+        action="store_true",
+        help="write the URL and elapsed seconds to stderr after a lookup",
     )
 
     return parser.parse_args(test_args)

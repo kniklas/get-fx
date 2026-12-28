@@ -31,6 +31,8 @@ You can use the package from command line (example using Linux or MacOS):
 * `getfx` - will return today FX from default currency (CHF)
 * `getfx USD` - will return today FX for USD
 * `getfx USD -d 2020-10-03` - will return USD FX on 3rd October 2020
+* `getfx USD --timing` - also print the request URL and elapsed time to
+  standard error after a successful lookup
 * `getfx -h` - display help
 
 Eventually you can run package using `python3` command:
