@@ -18,6 +18,7 @@ project = "GetFX"
 copyright = "2021, Kamil Niklasinski"
 author = "Kamil Niklasinski"
 version = getfx.__version__
+rst_epilog = f".. |min-python| replace:: {getfx.__minPythonVersion__}"
 
 
 # -- General configuration ---------------------------------------------------
