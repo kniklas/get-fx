@@ -45,16 +45,17 @@ class ResponseGetMock(ResponseGetMockBase):
 
 
 @pytest.fixture(name="getfx")
-@patch.object(requests, "get", return_value=ResponseGetMock(200))
-def fixture_getfx(mock_object, request):
-    getfx = GetFxNBP()
-    # Below is added as yield as teardown does not work
-
-    def fin():
-        getfx._delete()
-
-    request.addfinalizer(fin)
-    return getfx
+def fixture_getfx():
+    # patch.object must be a context manager here, not a decorator:
+    # the decorator wrapper is not a generator function, so pytest
+    # would hand tests the generator object itself and the mock
+    # would be restored before GetFxNBP() ever runs (issue #2).
+    # The yield stays outside the `with` block so the mock covers
+    # only construction, as with the previous addfinalizer version.
+    with patch.object(requests, "get", return_value=ResponseGetMock(200)):
+        getfx = GetFxNBP()
+    yield getfx
+    getfx._delete()
 
 
 def test_getfx_initialization(getfx):
