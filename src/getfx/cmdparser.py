@@ -25,11 +25,17 @@ def parse_getfx(test_args=None):
 
     >>> args=['USD', '-d', '2020-10-10']
     >>> parse_getfx(args)
-    Namespace(currency='USD', date='2020-10-10', timing=False)
+    Namespace(currency='USD', quote=None, date='2020-10-10', timing=False)
     >>> parse_getfx(args).currency
     'USD'
     >>> parse_getfx(args).date
     '2020-10-10'
+
+    Optional second currency asks for the rate of the first currency
+    expressed in the second one, instead of PLN:
+
+    >>> parse_getfx(['USD', 'EUR']).quote
+    'EUR'
 
     """
 
@@ -52,6 +58,15 @@ def parse_getfx(test_args=None):
         nargs="?",
         default=DEFAULT_CURRENCY,
         help="Currency to get average NBP FX rate",
+    )
+    parser.add_argument(
+        "quote",
+        metavar="CCY2",
+        type=str,
+        nargs="?",
+        default=None,
+        help="Currency to express the FX rate in (default: PLN),\n"
+        "calculated from average NBP FX rates of both currencies",
     )
     parser.add_argument(
         "-d", "--date", help="effective currency exchange date"
