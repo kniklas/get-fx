@@ -1,9 +1,9 @@
 Installation
 ============
-Make sure to have Python in correct version - to verify minimum Python version
-check `GetFx package details <https://pypi.org/project/getfx/>`_ (look for *Requires* meta section).
 
-You need to install `Python <https://www.python.org/downloads/>`_ to use GetFX tool. Required packages: `pip <https://pip.pypa.io/en/stable/installing/>`_ and `setuptools <https://pypi.org/project/setuptools/>`_ should be installed together as part of the Python bundle.
+GetFX requires Python |min-python| or later. Install `Python`_ with
+`pip <https://pip.pypa.io/en/stable/installation/>`_ and
+`setuptools <https://pypi.org/project/setuptools/>`_.
 
 
 MacOS and Linux
