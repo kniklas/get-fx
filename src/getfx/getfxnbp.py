@@ -5,9 +5,10 @@ GetFX NBP API module
 
 Module implements NBP specific API to retrieve FX rates.
 
-Provides :py:func:`init_cmd()` function to parse command line attributes and
+Provides :py:func:`init_cmd()` function to parse command line attributes,
 :py:class:`GetFxNBP` class which implements specific methods to
-retrieve FX rates.
+retrieve FX rates and :py:class:`GetFxNBPCross` class which calculates FX rate
+between any two currencies from the rates retrieved by :py:class:`GetFxNBP`.
 
 It depends on :py:mod:`~getfx.cmdparser` module which provides
 :py:const:`~getfx.cmdparser.DEFAULT_CURRENCY` and
@@ -25,6 +26,10 @@ from getfx.getfx import GetFX
 
 #: Defines NBP API URL used for requests
 NBP_API_URL = "http://api.nbp.pl/api/exchangerates/rates/A"
+#: Currency in which NBP quotes all FX rates
+NBP_BASE_CURRENCY = "PLN"
+#: Number of significant digits of FX rate calculated from two NBP FX rates
+CROSS_RATE_DIGITS = 6
 
 
 def init_cmd(test_args=None):
@@ -32,7 +37,9 @@ def init_cmd(test_args=None):
 
     It uses :py:func:`~getfx.cmdparser.parse_getfx` to parse command line
     attributes. It creates instance of :py:class:`GetFxNBP` to
-    handle request and response from NBP API.
+    handle request and response from NBP API. When second currency is given,
+    instance of :py:class:`GetFxNBPCross` is created instead, to get FX rate
+    of the first currency expressed in the second one.
     With ``--timing``, successful requests also report their URL and
     elapsed time in seconds on standard error.
 
@@ -47,13 +54,19 @@ def init_cmd(test_args=None):
 
     args = parse_getfx(test_args)
     try:
-        getfx = GetFxNBP(args.currency, date=args.date)
+        if args.quote is None:
+            getfx = GetFxNBP(args.currency, date=args.date)
+            lookups = [getfx]
+        else:
+            getfx = GetFxNBPCross(args.currency, args.quote, date=args.date)
+            lookups = getfx._lookups
         print(getfx)
         if args.timing:
-            print(
-                f"GET {getfx._request_url} took {getfx._elapsed:.3f} s",
-                file=sys.stderr,
-            )
+            for lookup in lookups:
+                print(
+                    f"GET {lookup._request_url} took {lookup._elapsed:.3f} s",
+                    file=sys.stderr,
+                )
         sys.exit(0)
     except ValueError:
         print("Wrong currency or date. Use '-h' option to display help.")
@@ -119,3 +132,69 @@ class GetFxNBP(GetFX):
                         currency, date
                     )
                 )
+
+
+class GetFxNBPCross(GetFX):
+    """Subclass of :py:class:`~getfx.getfx.GetFX` class to calculate FX rate
+    between any two currencies from NBP FX rates.
+
+    NBP quotes all currencies to PLN only, so FX rate of ``currency``
+    expressed in ``quote`` currency is calculated as::
+
+        currency/quote = (currency/PLN) / (quote/PLN)
+
+    Rate of each currency is retrieved by its own :py:class:`GetFxNBP`
+    instance, kept in ``_lookups``. PLN is accepted as any of two currencies
+    and does not need a request, as its rate to PLN is always 1.
+
+    Like :py:class:`GetFxNBP` it does not provide public methods: FX rates are
+    retrieved when instance is created and the result is available via
+    inherited :py:meth:`~getfx.getfx.GetFX.__str__` method.
+    """
+
+    def __init__(
+        self, currency=DEFAULT_CURRENCY, quote=NBP_BASE_CURRENCY, date=None
+    ):
+        """Retrieve FX rates of both currencies and store the cross rate.
+
+        Second currency is always requested for effective date of the first
+        one, so both FX rates come from the same NBP table also when ``date``
+        is not given.
+
+        :raises ValueError: incorrect request parameters or both currencies
+            are PLN, because then there is no NBP table to refer to
+
+        """
+        super().__init__()
+        self._lookups = []
+        base = self._lookup(currency, date)
+        if base:
+            date = base._effective_date
+        quoted = self._lookup(quote, date)
+        source = base or quoted
+        if source is None:
+            raise ValueError(
+                "No NBP FX rate for: {0}/{0}".format(NBP_BASE_CURRENCY)
+            )
+        self._currency_code = "/".join(
+            fx._currency_code if fx else NBP_BASE_CURRENCY
+            for fx in (base, quoted)
+        )
+        self._table_number = source._table_number
+        self._effective_date = source._effective_date
+        self._rate = base._rate if base else 1
+        if quoted:
+            self._rate = float(
+                "{:.{}g}".format(self._rate / quoted._rate, CROSS_RATE_DIGITS)
+            )
+
+    def _lookup(self, currency, date):
+        """Return :py:class:`GetFxNBP` instance with FX rate of currency.
+
+        Return ``None`` for PLN, as NBP does not publish FX rate for it.
+        """
+        if currency.upper() == NBP_BASE_CURRENCY:
+            return None
+        lookup = GetFxNBP(currency, date=date)
+        self._lookups.append(lookup)
+        return lookup

@@ -55,7 +55,8 @@ The codebase follows a **template method pattern** for FX provider implementatio
 3. **`getfx.cmdparser`** (`src/getfx/cmdparser.py`): CLI argument parsing
    - Defines `DEFAULT_CURRENCY` (CHF)
    - `parse_getfx()` function uses argparse to parse command-line arguments
-   - Arguments: currency code (optional), date flag (`-d` or `--date`)
+   - Arguments: currency code (optional), second currency code to express
+     the rate in (optional, PLN if not given), date flag (`-d` or `--date`)
 
 4. **Entry Point**: `getfx.getfxnbp.init_cmd()` is the console script entry point
    - Parses arguments, creates `GetFxNBP` instance, executes operations
@@ -130,7 +131,7 @@ All three are installed with `make install-dependencies` for a complete dev envi
 ### Entry Points and Execution
 
 - Console script entry point: `getfx = getfx.getfxnbp:init_cmd`
-- Command-line usage: `getfx [CURRENCY] [-d DATE]` or `python3 -m getfx`
+- Command-line usage: `getfx [CURRENCY] [CURRENCY2] [-d DATE]` or `python3 -m getfx`
 - Example: `getfx USD -d 2020-10-03` retrieves USD rate for October 3, 2020
 
 ## NBP API Integration

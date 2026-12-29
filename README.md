@@ -1,7 +1,8 @@
 # GetFX
 
 GetFX is a tool to download average FX rates from National Bank of Poland
-(NBP). All NBP exchange rates are to Polish Złoty (PLN).
+(NBP). All NBP exchange rates are to Polish Złoty (PLN), rates between two
+other currencies are calculated from their NBP rates.
 
 | Check        	   | Result        |
 | -------------    |:------------:|
@@ -31,6 +32,8 @@ You can use the package from command line (example using Linux or MacOS):
 * `getfx` - will return today FX from default currency (CHF)
 * `getfx USD` - will return today FX for USD
 * `getfx USD -d 2020-10-03` - will return USD FX on 3rd October 2020
+* `getfx USD EUR` - will return today FX for USD expressed in EUR instead of
+  PLN, calculated from NBP rates of both currencies
 * `getfx USD --timing` - also print the request URL and elapsed time to
   standard error after a successful lookup
 * `getfx -h` - display help
