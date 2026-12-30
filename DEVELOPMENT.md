@@ -126,3 +126,19 @@ In the future it might be considered to use tox support for following python
 versions:
 * 3.4.2 - Debian 8 Jessie (2015 - 2018)
 * 3.5.3 - Debian 9 Stretch (2017 - )
+
+### Optional Git hook
+
+After installing the development and test requirements, run these commands
+from the repository root with the project environment active.
+
+```sh
+python -m pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+The hook runs `make lint` and `pytest` using the tools on your PATH.
+Both check the project as a whole, so a change outside a test file can
+still trigger a regression. Keep the environment active when committing.
+To remove the hook from your checkout, run `pre-commit uninstall`.

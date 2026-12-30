@@ -1,0 +1,14 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: Lint Python and YAML
+        entry: make lint
+        language: system
+        pass_filenames: false
+      - id: tests
+        name: Run unit tests
+        entry: pytest
+        language: system
+        pass_filenames: false
