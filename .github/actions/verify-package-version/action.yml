@@ -1,0 +1,23 @@
+---
+name: Verify package and tag version
+description: >-
+  Verify that the Git tag version matches the Python package version.
+inputs:
+  enabled:
+    description: >-
+      Whether to fail when tag and package versions differ. Empty or unset
+      values default to true so an unset secret still runs the check.
+    required: false
+    default: 'true'
+  package-init-path:
+    description: Path to the Python package __init__.py file
+    required: false
+    default: src/getfx/__init__.py
+outputs:
+  tag-version:
+    description: Git tag version extracted from GITHUB_REF (e.g. v0.1.9)
+  src-version:
+    description: Package version prefixed with v (e.g. v0.1.9)
+runs:
+  using: node20
+  main: index.js
